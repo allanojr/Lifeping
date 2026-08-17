@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<!-- saved from url=(0061)file:///C:/Users/allan/Documents/Default%20Project/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifePing - Never Miss a Deadline or Event</title>
+<script src="./LifePing - Never Miss a Deadline or Event_files/saved_resource"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232736;
+    --border: #2e3348;
+    --text: #e4e6f0;
+    --text-dim: #8b8fa3;
+    --accent: #6c5ce7;
+    --accent-light: #a29bfe;
+    --danger: #ff6b6b;
+    --danger-bg: rgba(255,107,107,0.1);
+    --warning: #feca57;
+    --warning-bg: rgba(254,202,87,0.1);
+    --success: #00d2d3;
+    --success-bg: rgba(0,210,211,0.1);
+    --event-color: #6c5ce7;
+    --deadline-color: #ff6b6b;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo span { color: var(--accent-light); }
+
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #5a4bd1);
+    color: #fff;
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(108,92,231,0.4); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #e55a5a; }
+
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-card .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .stat-card .stat-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+
+  .stat-urgent .stat-value { color: var(--danger); }
+  .stat-upcoming .stat-value { color: var(--warning); }
+  .stat-total .stat-value { color: var(--accent-light); }
+  .stat-done .stat-value { color: var(--success); }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--text-dim); }
+
+  .filter-group {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .filter-btn {
+    padding: 8px 14px;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .filter-btn:hover:not(.active) { color: var(--text); }
+
+  .event-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .event-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .event-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
+
+  .event-card.completed { opacity: 0.5; }
+  .event-card.completed .event-title { text-decoration: line-through; }
+
+  .event-type-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .badge-deadline {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid rgba(255,107,107,0.3);
+  }
+
+  .badge-event {
+    background: rgba(108,92,231,0.1);
+    color: var(--accent-light);
+    border: 1px solid rgba(108,92,231,0.3);
+  }
+
+  .event-content { flex: 1; min-width: 0; }
+
+  .event-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .event-description {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .event-meta {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .meta-item {
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .countdown {
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .countdown.urgent { color: var(--danger); }
+  .countdown.warning { color: var(--warning); }
+  .countdown.safe { color: var(--success); }
+  .countdown.past { color: var(--text-dim); }
+
+  .event-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: var(--surface2);
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .icon-btn:hover { background: var(--border); color: var(--text); }
+  .icon-btn.check-btn:hover { background: var(--success-bg); color: var(--success); }
+  .icon-btn.delete-btn:hover { background: var(--danger-bg); color: var(--danger); }
+
+  .priority-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+  }
+
+  .priority-high { background: var(--danger); }
+  .priority-medium { background: var(--warning); }
+  .priority-low { background: var(--success); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim);
+  }
+
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state h3 { color: var(--text); margin-bottom: 8px; }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: var(--shadow);
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    padding: 20px 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-header h2 { font-size: 18px; }
+
+  .modal-body { padding: 20px 24px; }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus { border-color: var(--accent); }
+
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .type-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .type-option {
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: none;
+    color: var(--text-dim);
+  }
+
+  .type-option:hover { border-color: var(--accent); }
+
+  .type-option.active-deadline {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .type-option.active-event {
+    border-color: var(--accent);
+    background: rgba(108,92,231,0.1);
+    color: var(--accent-light);
+  }
+
+  .type-option .type-icon { font-size: 24px; margin-bottom: 4px; }
+  .type-option .type-label { font-size: 13px; font-weight: 600; }
+
+  .modal-footer {
+    padding: 0 24px 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .pro-features {
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: var(--success-bg);
+    border: 1px solid var(--success);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--success);
+    display: none;
+  }
+  .pro-features.active { display: block; }
+
+  .toast-container {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .premium-badge {
+    position: fixed;
+    top: 80px;
+    left: 20px;
+    background: linear-gradient(135deg, #ff6b35, #febc2e);
+    color: #1a1a2e;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    z-index: 250;
+    box-shadow: 0 4px 16px rgba(255,107,53,0.3);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(0.95); }
+  }
+
+  .premium-badge .price { font-size: 14px; font-weight: 900; color: #1a1a2e; }
+  .premium-badge .period { font-size: 10px; opacity: 0.8; margin-left: 4px; }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 14px;
+    box-shadow: var(--shadow);
+    animation: slideIn 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 350px;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  .reminder-select { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .reminder-chip {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    background: var(--bg);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .reminder-chip.selected {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 16px; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .form-row { grid-template-columns: 1fr; }
+    .toolbar { flex-direction: column; }
+    .event-card { flex-direction: column; }
+    .event-actions { align-self: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<header style="--accent: #00d2d3;">
+  <div class="logo">
+    <div class="logo-icon">+</div>
+    Life<span>Ping</span>
+  </div>
+<div class="header-actions">
+    <button class="btn btn-ghost btn-sm" onclick="requestNotificationPermission()">Enable Alerts</button>
+    <button class="btn btn-primary" onclick="openModal()">+ New</button>
+  </div>
+
+
+<div class="premium-badge" onclick="purchasePremium()" title="Pro features active" style="background: linear-gradient(135deg, rgb(0, 210, 211), rgb(80, 227, 194)); color: rgb(26, 26, 46); cursor: default;">Premium <span style="color:#00d2d3;">✓</span></div>
+
+<div class="container">
+  <div class="stats-bar">
+    <div class="stat-card stat-total">
+      <div class="stat-value" id="statTotal">1</div>
+      <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card stat-urgent">
+      <div class="stat-value" id="statUrgent">0</div>
+      <div class="stat-label">Urgent</div>
+    </div>
+    <div class="stat-card stat-upcoming">
+      <div class="stat-value" id="statUpcoming">1</div>
+      <div class="stat-label">Upcoming</div>
+    </div>
+    <div class="stat-card stat-done">
+      <div class="stat-value" id="statDone">0</div>
+      <div class="stat-label">Done</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input class="search-box" type="text" placeholder="Search events &amp; deadlines..." id="searchBox" oninput="renderEvents()">
+    <div class="filter-group">
+      <button class="filter-btn active" data-filter="all" onclick="setFilter(&#39;all&#39;,this)">All</button>
+      <button class="filter-btn" data-filter="deadline" onclick="setFilter(&#39;deadline&#39;,this)">Deadlines</button>
+      <button class="filter-btn" data-filter="event" onclick="setFilter(&#39;event&#39;,this)">Events</button>
+      <button class="filter-btn" data-filter="done" onclick="setFilter(&#39;done&#39;,this)">Done</button>
+    </div>
+  </div>
+
+  <div class="event-list" id="eventList">
+        <div class="event-card ">
+          <div class="priority-bar priority-high"></div>
+          <span class="event-type-badge badge-deadline">deadline</span>
+          <div class="event-content">
+            <div class="event-title">math assignment</div>
+            <div class="event-description">math assignment</div>
+            <div class="event-meta">
+              <span class="meta-item">Dec 7, 2026 at 12:00 PM</span>
+              <span class="countdown safe">111d left</span>
+              <span class="meta-item">Reminder: 30m, 1d</span>
+            </div>
+          </div>
+          <div class="event-actions">
+            <button class="icon-btn check-btn" title="Mark done" onclick="toggleComplete(&#39;msxc3cs6w50p&#39;)">Done</button>
+            <button class="icon-btn" title="Edit" onclick="openModal(&#39;msxc3cs6w50p&#39;)">Edit</button>
+            <button class="icon-btn delete-btn" title="Delete" onclick="deleteEvent(&#39;msxc3cs6w50p&#39;)">Del</button>
+          </div>
+        </div></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOverlay(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">New Ping</h2>
+      <button class="icon-btn" onclick="closeModal()">x</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+
+      <div class="form-group">
+        <label>Type</label>
+        <div class="type-selector">
+          <div class="type-option active-deadline" id="typeDeadline" onclick="setType(&#39;deadline&#39;)">
+            <div class="type-icon">!</div>
+            <div class="type-label">Deadline</div>
+          </div>
+          <div class="type-option" id="typeEvent" onclick="setType(&#39;event&#39;)">
+            <div class="type-icon">*</div>
+            <div class="type-label">Event</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="eventTitle" placeholder="e.g. Project submission, Doctor appointment...">
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="eventDesc" placeholder="Optional details..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="eventDate">
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <input type="time" id="eventTime">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="eventPriority">
+          <option value="high">High</option>
+          <option value="medium" selected="">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Remind me before</label>
+        <div class="reminder-select" id="reminderSelect">
+          <div class="reminder-chip" data-min="5" onclick="toggleReminder(this)">5 min</div>
+          <div class="reminder-chip" data-min="15" onclick="toggleReminder(this)">15 min</div>
+          <div class="reminder-chip selected" data-min="30" onclick="toggleReminder(this)">30 min</div>
+          <div class="reminder-chip" data-min="60" onclick="toggleReminder(this)">1 hour</div>
+          <div class="reminder-chip" data-min="1440" onclick="toggleReminder(this)">1 day</div>
+          <div class="reminder-chip" data-min="10080" onclick="toggleReminder(this)">1 week</div>
+        </div>
+        <div class="pro-features" id="proReminderFeatures">Pro: Multiple reminders</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEvent()">Save Ping</button>
+      ${isPro ? '<button class="btn btn-sm" onclick="syncToCloud()" style="background: var(--accent); color: #fff;">Sync to Cloud</button>' : ''}
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // Check if user just completed payment from Stripe
+  const urlParams = new URLSearchParams(window.location.search);
+  const sessionId = urlParams.get('session_id');
+  if (sessionId) {
+    // Mark as pro - in real app, verify with webhook first
+    isPro = true;
+    localStorage.setItem('lifeping_pro', 'true');
+    renderPremiumBadge();
+    toast('Premium activated! Thank you for subscribing!');
+    // Remove session ID from URL
+    const newUrl = window.location.pathname;
+    history.pushState({}, document.title, newUrl);
+  }
+  
+  let events = JSON.parse(localStorage.getItem('lifeping_events') || '[]');
+  let firedReminders = JSON.parse(localStorage.getItem('lifeping_fired') || '[]');
+  let currentFilter = 'all';
+  let selectedType = 'deadline';
+  let selectedReminders = [30];
+  let isPro = localStorage.getItem('lifeping_pro') === 'true';
+
+  function save() {
+    localStorage.setItem('lifeping_events', JSON.stringify(events));
+    localStorage.setItem('lifeping_fired', JSON.stringify(firedReminders));
+  }
+
+  function requestNotificationPermission() {
+    if ('Notification' in window) {
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') toast('Notifications enabled!');
+        else toast('Notifications blocked by browser');
+      });
+    } else {
+      toast('Browser does not support notifications');
+    }
+  }
+
+  function restorePremium() {
+    // Simulate restoring premium purchase
+    isPro = true;
+    localStorage.setItem('lifeping_pro', 'true');
+    renderPremiumBadge();
+    toast('Premium features restored!');
+    renderEvents();
+  }
+
+  function purchasePremium() {
+    // Create checkout session and redirect to Stripe
+    fetch('/create-checkout-session', { method: 'POST' })
+      .then(res => res.json())
+      .then(session => {
+        stripe.redirectToCheckout({ sessionId: session.id });
+      })
+      .catch(err => {
+        toast('Error creating checkout session: ' + err.message);
+      });
+  }
+
+  function toast(msg, icon) {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = (icon ? icon + ' ' : '') + msg;
+    c.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 3500);
+  }
+
+  function openModal(editId) {
+    const overlay = document.getElementById('modalOverlay');
+    overlay.classList.add('open');
+
+    if (editId) {
+      const ev = events.find(e => e.id === editId);
+      if (!ev) return;
+      document.getElementById('modalTitle').textContent = 'Edit Ping';
+      document.getElementById('editId').value = editId;
+      document.getElementById('eventTitle').value = ev.title;
+      document.getElementById('eventDesc').value = ev.description || '';
+      document.getElementById('eventDate').value = ev.date;
+      document.getElementById('eventTime').value = ev.time || '';
+      document.getElementById('eventPriority').value = ev.priority || 'medium';
+      setType(ev.type);
+      selectedReminders = ev.reminders || [30];
+    } else {
+      document.getElementById('modalTitle').textContent = 'New Ping';
+      document.getElementById('editId').value = '';
+      document.getElementById('eventTitle').value = '';
+      document.getElementById('eventDesc').value = '';
+      document.getElementById('eventDate').value = '';
+      document.getElementById('eventTime').value = '';
+      document.getElementById('eventPriority').value = 'medium';
+      setType('deadline');
+      selectedReminders = [30];
+    }
+    renderReminderChips();
+  }
+
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+  function closeModalOverlay(e) { if (e.target === e.currentTarget) closeModal(); }
+
+  function setType(type) {
+    selectedType = type;
+    document.getElementById('typeDeadline').className = 'type-option' + (type === 'deadline' ? ' active-deadline' : '');
+    document.getElementById('typeEvent').className = 'type-option' + (type === 'event' ? ' active-event' : '');
+  }
+
+  function toggleReminder(el) {
+    el.classList.toggle('selected');
+    const min = parseInt(el.dataset.min);
+    if (el.classList.contains('selected')) {
+      if (!selectedReminders.includes(min)) selectedReminders.push(min);
+    } else {
+      selectedReminders = selectedReminders.filter(m => m !== min);
+    }
+  }
+
+  function renderReminderChips() {
+    document.querySelectorAll('.reminder-chip').forEach(el => {
+      const min = parseInt(el.dataset.min);
+      el.classList.toggle('selected', selectedReminders.includes(min));
+    });
+  }
+
+  function saveEvent() {
+    const title = document.getElementById('eventTitle').value.trim();
+    const date = document.getElementById('eventDate').value;
+    const time = document.getElementById('eventTime').value;
+
+    if (!title) { toast('Please enter a title'); return; }
+    if (!date) { toast('Please select a date'); return; }
+
+    const data = {
+      title,
+      description: document.getElementById('eventDesc').value.trim(),
+      date,
+      time: time || '23:59',
+      type: selectedType,
+      priority: document.getElementById('eventPriority').value,
+      reminders: selectedReminders.length ? selectedReminders : [30],
+      completed: false,
+      createdAt: new Date().toISOString()
+    };
+
+    const editId = document.getElementById('editId').value;
+    if (editId) {
+      const idx = events.findIndex(e => e.id === editId);
+      if (idx !== -1) {
+        data.id = editId;
+        data.completed = events[idx].completed;
+        data.createdAt = events[idx].createdAt;
+        events[idx] = data;
+      }
+      toast('Ping updated!');
+    } else {
+      data.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      events.push(data);
+      toast('New ping created!');
+    }
+
+    save();
+    closeModal();
+    renderEvents();
+  }
+
+  function toggleComplete(id) {
+    const ev = events.find(e => e.id === id);
+    if (ev) {
+      ev.completed = !ev.completed;
+      save();
+      renderEvents();
+      toast(ev.completed ? 'Marked as done!' : 'Marked as active', ev.completed ? '' : '');
+    }
+  }
+
+  function deleteEvent(id) {
+    events = events.filter(e => e.id !== id);
+    firedReminders = firedReminders.filter(r => !r.startsWith(id));
+    save();
+    renderEvents();
+    toast('Ping deleted');
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderEvents();
+  }
+
+  function getNow() { return new Date(); }
+
+  function getCountdown(dateStr, timeStr) {
+    const target = new Date(dateStr + 'T' + (timeStr || '23:59'));
+    const now = getNow();
+    const diff = target - now;
+    if (diff <= 0) return { text: 'Past due', cls: 'past', ms: diff };
+
+    const mins = Math.floor(diff / 60000);
+    const hrs = Math.floor(mins / 60);
+    const days = Math.floor(hrs / 24);
+
+    if (days > 7) return { text: days + 'd left', cls: 'safe', ms: diff };
+    if (days > 1) return { text: days + 'd ' + (hrs % 24) + 'h left', cls: 'safe', ms: diff };
+    if (days === 1) return { text: '1d ' + (hrs % 24) + 'h left', cls: 'warning', ms: diff };
+    if (hrs > 0) return { text: hrs + 'h ' + (mins % 60) + 'm left', cls: 'warning', ms: diff };
+    return { text: mins + 'm left', cls: 'urgent', ms: diff };
+  }
+
+  function formatDate(dateStr, timeStr) {
+    const d = new Date(dateStr + 'T' + (timeStr || '23:59'));
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+      (timeStr ? ' at ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '');
+  }
+
+  function renderEvents() {
+    const search = document.getElementById('searchBox').value.toLowerCase();
+    let filtered = events.filter(e => {
+      if (search && !e.title.toLowerCase().includes(search) && !(e.description || '').toLowerCase().includes(search)) return false;
+      if (currentFilter === 'done') return e.completed;
+      if (currentFilter === 'all') return true;
+      return e.type === currentFilter;
+    });
+
+    filtered.sort((a, b) => {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
+      const da = new Date(a.date + 'T' + (a.time || '23:59'));
+      const db = new Date(b.date + 'T' + (b.time || '23:59'));
+      return da - db;
+    });
+
+    const list = document.getElementById('eventList');
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">+</div><h3>No pings yet</h3><p>Create your first ping to start tracking deadlines and events.</p></div>';
+    } else {
+      list.innerHTML = filtered.map(e => {
+        const cd = getCountdown(e.date, e.time);
+        return `
+        <div class="event-card ${e.completed ? 'completed' : ''}">
+          <div class="priority-bar priority-${e.priority}"></div>
+          <span class="event-type-badge badge-${e.type}">${e.type}</span>
+          <div class="event-content">
+            <div class="event-title">${esc(e.title)}</div>
+            ${e.description ? '<div class="event-description">' + esc(e.description) + '</div>' : ''}
+            <div class="event-meta">
+              <span class="meta-item">${formatDate(e.date, e.time)}</span>
+              ${!e.completed ? '<span class="countdown ' + cd.cls + '">' + cd.text + '</span>' : ''}
+              <span class="meta-item">Reminder: ${e.reminders.map(m => m >= 1440 ? (m/1440) + 'd' : m >= 60 ? (m/60) + 'h' : m + 'm').join(', ')}</span>
+            </div>
+          </div>
+          <div class="event-actions">
+            <button class="icon-btn check-btn" title="${e.completed ? 'Mark active' : 'Mark done'}" onclick="toggleComplete('${e.id}')">${e.completed ? 'Undo' : 'Done'}</button>
+            <button class="icon-btn" title="Edit" onclick="openModal('${e.id}')">Edit</button>
+            <button class="icon-btn delete-btn" title="Delete" onclick="deleteEvent('${e.id}')">Del</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    updateStats();
+  }
+
+  function updateStats() {
+    const active = events.filter(e => !e.completed);
+    const urgent = active.filter(e => getCountdown(e.date, e.time).cls === 'urgent');
+    const upcoming = active.filter(e => getCountdown(e.date, e.time).cls === 'warning' || getCountdown(e.date, e.time).cls === 'safe');
+    const done = events.filter(e => e.completed);
+
+    document.getElementById('statTotal').textContent = active.length;
+    document.getElementById('statUrgent').textContent = urgent.length;
+    document.getElementById('statUpcoming').textContent = upcoming.length;
+    document.getElementById('statDone').textContent = done.length;
+    
+    // Show pro badge in header
+    const header = document.querySelector('header');
+    if (isPro) {
+      header.style.setProperty('--accent', '#00d2d3');
+    }
+  }
+
+  function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  function checkReminders() {
+    const now = getNow();
+    events.forEach(e => {
+      if (e.completed) return;
+      const target = new Date(e.date + 'T' + (e.time || '23:59'));
+      const diffMin = (target - now) / 60000;
+
+      (e.reminders || [30]).forEach(m => {
+        const key = e.id + '_' + m;
+        if (diffMin <= m && diffMin > (m - 2) && !firedReminders.includes(key)) {
+          firedReminders.push(key);
+          save();
+          const label = m >= 1440 ? (m/1440) + ' day(s)' : m >= 60 ? (m/60) + ' hour(s)' : m + ' minutes';
+          const msg = `${e.title} - in ${label}`;
+
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('LifePing: ' + e.title, {
+              body: (e.type === 'deadline' ? 'Deadline' : 'Event') + ' in ' + label,
+              icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">+</text></svg>'
+            });
+          }
+          toast(msg, '!');
+        }
+      });
+    });
+  }
+
+  function renderPremiumBadge() {
+    const badge = document.querySelector('.premium-badge');
+    if (!badge) return;
+    if (isPro) {
+      badge.innerHTML = 'Premium <span style="color:#00d2d3;">✓</span>';
+      badge.style.background = 'linear-gradient(135deg, #00d2d3, #50e3c2)';
+      badge.style.color = '#1a1a2e';
+      badge.style.cursor = 'default';
+      badge.title = 'Pro features active';
+    } else {
+      badge.innerHTML = 'Pro <span class="price">$2.69</span>/mo<br/><span class="period">billed monthly</span>';
+      badge.style.background = 'linear-gradient(135deg, #ff6b35, #febc2e)';
+      badge.style.color = '#1a1a2e';
+      badge.onclick = purchasePremium;
+      badge.title = 'Upgrade to Pro for $2.69/mo';
+    }
+  }
+
+  function syncToCloud() {
+    if (!isPro) { toast('Upgrade to Pro for cloud sync'); return; }
+    const backup = {
+      events: events.map(e => ({
+        ...e,
+        reminders: e.reminders || [30]
+      })),
+      timestamp: new Date().toISOString()
+    };
+    // Simulate cloud sync - in real app this would upload to server
+    localStorage.setItem('lifeping_cloud_backup', JSON.stringify(backup));
+    toast('Events backed up to cloud!');
+  }
+
+  function restoreFromCloud() {
+    if (!isPro) { toast('Upgrade to Pro for cloud restore'); return; }
+    const backup = JSON.parse(localStorage.getItem('lifeping_cloud_backup'));
+    if (backup && confirm('Restore from last backup?')) {
+      events = backup.events;
+      firedReminders = [];
+      save();
+      renderEvents();
+      toast('Events restored from cloud backup!');
+    }
+  }
+
+  function toggleReminder(el) {
+    el.classList.toggle('selected');
+    const min = parseInt(el.dataset.min);
+    if (el.classList.contains('selected')) {
+      if (!selectedReminders.includes(min)) selectedReminders.push(min);
+    } else {
+      selectedReminders = selectedReminders.filter(m => m !== min);
+    }
+    // If not pro, limit to 1 reminder
+    if (!isPro && selectedReminders.length > 1) {
+      toast('Multi-reminder feature is Pro-only');
+      // Revert the last toggle
+      el.classList.toggle('selected');
+      selectedReminders = selectedReminders.filter(m => m !== parseInt(el.dataset.min));
+    }
+    renderReminderChips();
+  }
+
+  renderEvents();
+  renderPremiumBadge();
+  setInterval(() => { renderEvents(); checkReminders(); }, 30000);
+  checkReminders();
+</script>
+
+
+
+</header><iframe name="__privateStripeMetricsController2830" frameborder="0" allowtransparency="true" scrolling="no" role="presentation" allow="payment *" src="./LifePing - Never Miss a Deadline or Event_files/m-outer-3437aaddcdf6922d623e172c2d6f9278.html" aria-hidden="true" tabindex="-1" style="border: none !important; margin: 0px !important; padding: 0px !important; width: 1px !important; min-width: 100% !important; overflow: hidden !important; display: block !important; visibility: hidden !important; position: fixed !important; height: 1px !important; pointer-events: none !important; user-select: none !important;"></iframe></body></html>
